@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jambonz-node-app
+  namespace: jambonz
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jambonz-node-app
+  template:
+    metadata:
+      labels:
+        app: jambonz-node-app
+    spec:
+      containers:
+      - name: node-app
+        image: syedasadabbas/jambonz-node-app:latest-1
+        ports:
+        - containerPort: 3000
+        env:
+        - name: JAMBONZ_API
+          value: "http://api-server.jambonz:3000/v1/Accounts"
+        - name: ACCOUNT_SID
+          value: "9351f46a-678c-43f5-b8a6-d4eb58d131af"
+        - name: AUTH_TOKEN
+          value: "1cf2f4f4-64c4-4249-9a3e-5bb4cb597c2a"
+        - name: APP_SID
+          value: "7087fe50-8acb-4f3b-b820-97b573723aab"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jambonz-node-app
+  namespace: jambonz
+spec:
+  selector:
+    app: jambonz-node-app
+  ports:
+  - port: 3000
+    targetPort: 3000
+    protocol: TCP
+  type: ClusterIP
